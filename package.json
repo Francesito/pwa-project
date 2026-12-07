@@ -1,10 +1,10 @@
 {
-  "name": "ng-universal-demo",
-  "version": "0.0.0",
+  "name": "luma",
+  "version": "1.0.0",
   "license": "MIT",
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/angular/universal-starter.git"
+  "description": "Espacio personal para organizar ideas y pendientes",
+  "engines": {
+    "node": "22.x"
   },
   "contributors": [
     "AngularClass <hello@angularclass.com>",
@@ -19,8 +19,8 @@
     "ng": "ng",
     "start": "ng serve ",
     "build": "ng build",
-    "lint": "ng lint ng-universal-demo",
-    "build:client-and-server-bundles": "ng build --prod && ng run ng-universal-demo:server:production",
+    "lint": "ng lint luma",
+    "build:client-and-server-bundles": "ng build --prod && ng run luma:server:production",
     "build:prerender": "npm run build:client-and-server-bundles && npm run compile:server && npm run generate:prerender",
     "build:ssr": "npm run build:client-and-server-bundles && npm run compile:server",
     "compile:server": "tsc -p server.tsconfig.json",

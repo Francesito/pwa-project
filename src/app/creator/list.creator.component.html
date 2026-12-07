@@ -1,42 +1,42 @@
-<main class="large-padding">
-    <h1>Listas</h1>
-    <form #form="ngForm" (ngSubmit)="save()" [attr.aria-busy]="guardando">
-        <div class="top-space">
-            <label for="list-title">Nombre de la lista</label>
-            <input id="list-title" type="text" name="title" [(ngModel)]="list.title"
-                placeholder="Nombre de la lista" class="form-control" required [disabled]="guardando">
-        </div>
-        <div class="top-space">
-            <label for="list-items">Elementos (uno por línea)</label>
-            <textarea id="list-items" name="items" [(ngModel)]="elementos"
-                rows="5" [disabled]="guardando"></textarea>
-        </div>
-        <div class="top-space">
-            <button type="submit" class="btn blue light-text full-width"
-                [disabled]="form.invalid || !list.title.trim() || guardando">
-                {{ guardando ? 'Guardando…' : 'Añadir lista' }}
-            </button>
-        </div>
-        <p *ngIf="mensaje" role="status">{{ mensaje }}</p>
-        <p *ngIf="error" role="alert">{{ error }}</p>
+<main class="workspace-page">
+  <section class="welcome-panel">
+    <div class="welcome-copy">
+      <span class="eyebrow"><span class="eyebrow-dot"></span> TU ESPACIO PERSONAL</span>
+      <h1>Haz espacio para<br><em>lo que importa.</em></h1>
+      <p>Reúne tus ideas, planes y pendientes en un solo lugar.</p>
+      <button class="primary-button" type="button" (click)="formularioAbierto = !formularioAbierto" [attr.aria-expanded]="formularioAbierto" aria-controls="create-list-panel">
+        <i class="fa" [class.fa-plus]="!formularioAbierto" [class.fa-minus]="formularioAbierto" aria-hidden="true"></i>
+        {{ formularioAbierto ? 'Cerrar formulario' : 'Crear un espacio' }}
+      </button>
+    </div>
+    <div class="welcome-art" aria-hidden="true"><div class="sun-orb"></div><div class="art-card art-card-one"><span>✦</span><b>Un paso a la vez</b><small>Tu día, a tu ritmo</small></div><div class="art-card art-card-two"><span class="art-check">✓</span><b>Ideas en orden</b></div><div class="art-plant">✳</div></div>
+  </section>
+
+  <section id="create-list-panel" class="create-panel" [class.is-open]="formularioAbierto" [attr.aria-hidden]="!formularioAbierto">
+    <form class="create-form" #form="ngForm" (ngSubmit)="save()" [attr.aria-busy]="guardando">
+      <div class="form-heading"><span class="form-icon">✦</span><div><p class="eyebrow">EMPIEZA CON UNA IDEA</p><h2>Nuevo espacio</h2></div></div>
+      <div class="field-group"><label for="list-title">¿Cómo lo llamamos?</label><input id="list-title" type="text" name="title" [(ngModel)]="list.title" placeholder="Ej. Planes para el finde" required [disabled]="guardando"></div>
+      <div class="field-group"><label for="list-items">¿Qué tienes en mente? <span>Opcional · una idea por línea</span></label><textarea id="list-items" name="items" [(ngModel)]="elementos" rows="3" placeholder="Comprar flores&#10;Preparar una receta&#10;Llamar a Ana" [disabled]="guardando"></textarea></div>
+      <div class="form-bottom"><p *ngIf="mensaje" class="success-message" role="status">{{ mensaje }}</p><p *ngIf="error" class="error-message" role="alert">{{ error }}</p><button class="primary-button" type="submit" [disabled]="form.invalid || !list.title.trim() || guardando">{{ guardando ? 'Guardando…' : 'Guardar espacio' }} <span aria-hidden="true">→</span></button></div>
     </form>
-    <section class="top-space" aria-label="Listas guardadas">
-        <h2>Mis listas</h2>
-        <p *ngIf="errorCarga" role="alert">{{ errorCarga }}</p>
-        <p *ngIf="cargando" role="status">Cargando listas…</p>
-        <p *ngIf="!cargando && !errorCarga && !listasGuardadas.length">Todavía no tienes listas. Crea la primera arriba.</p>
-        <ul *ngIf="listasGuardadas.length">
-            <li *ngFor="let lista of listasGuardadas">
-                <strong>{{ lista.title }}</strong>
-                <ul *ngIf="lista.items && lista.items.length">
-                    <li *ngFor="let item of lista.items">{{ item }}</li>
-                </ul>
-                <button type="button" (click)="eliminar(lista)"
-                    [disabled]="!!eliminando || !lista.id"
-                    [attr.aria-label]="'Eliminar lista ' + lista.title">
-                    {{ eliminando === lista.id ? 'Eliminando…' : 'Eliminar' }}
-                </button>
-            </li>
-        </ul>
-    </section>
+  </section>
+
+  <section class="spaces-section" aria-label="Tus espacios guardados">
+    <div class="section-title"><div><span class="eyebrow">TU COLECCIÓN</span><h2>Tus espacios <span class="count-badge" *ngIf="!cargando">{{ listasGuardadas.length }}</span></h2></div><span class="section-note">Todo lo que tienes en marcha</span></div>
+    <p *ngIf="errorCarga" class="error-message" role="alert">{{ errorCarga }}</p>
+    <div class="loading-state" *ngIf="cargando"><span class="loading-orbit"></span><span>Preparando tu espacio…</span></div>
+    <ul class="space-grid" *ngIf="!cargando && listasGuardadas.length">
+      <li class="space-card" *ngFor="let lista of listasGuardadas; let i = index" [class]="'space-card tone-' + (i % 4)">
+        <a class="space-open" *ngIf="lista.id" [routerLink]="['/list', lista.id]">
+          <span class="space-symbol" aria-hidden="true"><i class="fa" [class.fa-leaf]="i % 4 === 0" [class.fa-lightbulb-o]="i % 4 === 1" [class.fa-paper-plane-o]="i % 4 === 2" [class.fa-heart-o]="i % 4 === 3"></i></span>
+          <span class="space-meta"><small>ESPACIO {{ (i + 1) < 10 ? '0' : '' }}{{ i + 1 }}</small><strong>{{ lista.title }}</strong><span>{{ lista.items ? lista.items.length : 0 }} ideas <span aria-hidden="true">·</span> {{ lista.completedItems ? lista.completedItems.length : 0 }} completadas</span></span>
+          <span class="space-arrow" aria-hidden="true">↗</span>
+        </a>
+        <button class="remove-space" type="button" (click)="eliminar(lista)" [disabled]="!!eliminando || !lista.id" [attr.aria-label]="'Eliminar espacio ' + lista.title"><i class="fa fa-trash-o" aria-hidden="true"></i><span>{{ eliminando === lista.id ? 'Eliminando…' : 'Eliminar' }}</span></button>
+      </li>
+    </ul>
+    <div class="empty-state" *ngIf="!cargando && !errorCarga && !listasGuardadas.length"><span class="empty-sun">✦</span><h3>Tu próximo gran plan empieza aquí.</h3><p>Crea tu primer espacio y empieza a darle forma.</p><button type="button" class="text-button" (click)="formularioAbierto = true">Crear mi primer espacio <span>→</span></button></div>
+    <p *ngIf="mensaje && listasGuardadas.length" class="success-message" role="status">{{ mensaje }}</p>
+    <p *ngIf="error && listasGuardadas.length" class="error-message" role="alert">{{ error }}</p>
+  </section>
 </main>

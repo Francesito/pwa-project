@@ -1,22 +1,24 @@
-    <nav class="main-nav blue large-padding light-text">
-      <a routerLink="/">
-        <span class="nav-title">What to do</span>
-      </a>
-      <a routerLink="/login" *ngIf="!(afAuth.authState | async)">Iniciar sesión</a>
-      <div class="float-rigt" *ngIf="afAuth.authState | async">
-        <a routerLink="/creators">Crear lista</a>
-        <a routerLink="/creators">
-          <i class="fa fa-list"></i>
-          <span class ="small-font">Mis Listas</span>
-        </a>
-
-        <button type="button" (click)="logout()" [disabled]="cerrandoSesion">
-          <i class="fa fa-sign-out" aria-hidden="true"></i>
-          {{ cerrandoSesion ? 'Cerrando sesión…' : 'Cerrar sesión' }}
-        </button>
-      </div>
-    </nav>
-
-      <p *ngIf="errorSalida" role="alert">{{ errorSalida }}</p>
-      <router-outlet></router-outlet>
-      
+<div class="app-shell" [class.compact-view]="preferences.compactView" [class.reduced-motion]="preferences.reducedMotion">
+  <header class="topbar">
+    <a class="brand" routerLink="/creators" aria-label="Luma, inicio" (click)="cerrarMenu()"><span class="brand-mark" aria-hidden="true">✦</span><span>Luma<small>ORDENA TU DÍA</small></span></a>
+    <span class="topbar-note">Un espacio para ti <span>✦</span></span>
+    <button class="menu-toggle" type="button" *ngIf="afAuth.authState | async" (click)="menuAbierto = !menuAbierto" [attr.aria-expanded]="menuAbierto" aria-controls="main-sidebar" aria-label="Abrir menú"><span></span><span></span><span></span></button>
+    <a class="guest-login" routerLink="/login" *ngIf="!(afAuth.authState | async)"><i class="fa fa-sign-in" aria-hidden="true"></i> Entrar</a>
+  </header>
+  <p class="global-error" *ngIf="errorSalida" role="alert">{{ errorSalida }}</p>
+  <div class="app-layout" [class.authenticated]="!!(afAuth.authState | async)" [class.menu-open]="menuAbierto">
+    <ng-container *ngIf="afAuth.authState | async as currentUser">
+      <aside id="main-sidebar" class="sidebar" aria-label="Menú principal">
+        <p class="sidebar-label">MENÚ</p>
+        <nav class="side-nav">
+          <a routerLink="/creators" routerLinkActive="selected" (click)="cerrarMenu()"><span class="side-nav-icon">▦</span><span>Mis espacios</span><span class="side-arrow">›</span></a>
+          <a routerLink="/settings" routerLinkActive="selected" (click)="cerrarMenu()"><span class="side-nav-icon">⚙</span><span>Configuración</span><span class="side-arrow">›</span></a>
+        </nav>
+        <div class="sidebar-bottom"><div class="sidebar-profile"><img *ngIf="currentUser.photoURL" [src]="currentUser.photoURL" alt="" class="sidebar-avatar"><span *ngIf="!currentUser.photoURL" class="sidebar-avatar avatar-initial">{{ (currentUser.displayName || currentUser.email || 'L') | slice:0:1 | uppercase }}</span><span class="sidebar-user"><strong>{{ currentUser.displayName || 'Mi espacio' }}</strong><small>{{ currentUser.email }}</small></span></div><button class="sidebar-logout" type="button" (click)="logout()" [disabled]="cerrandoSesion"><i class="fa fa-sign-out" aria-hidden="true"></i>{{ cerrandoSesion ? 'Saliendo…' : 'Cerrar sesión' }}</button></div>
+      </aside>
+    </ng-container>
+    <button class="sidebar-scrim" type="button" *ngIf="menuAbierto" (click)="cerrarMenu()" aria-label="Cerrar menú"></button>
+    <div class="route-stage" [class.reload-animation]="animacionRecarga"><router-outlet></router-outlet></div>
+  </div>
+  <footer class="app-footer"><span>Hecho para tus ideas y tus días.</span><span class="footer-dot">✦</span><span>Luma</span></footer>
+</div>

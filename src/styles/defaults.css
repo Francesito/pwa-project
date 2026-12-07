@@ -1,10 +1,1 @@
-body{
-    margin: 0;
-    font-family: 'Open Sans', Roboto, Arial, Helvetica, sans-serif;
-}
-a{
-    color: inherit;
-}
-a:visited{
-    color: inherit;
-}
+/* Base typography and layout are defined in src/styles.css. */

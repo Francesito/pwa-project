@@ -45,6 +45,33 @@ export class LoginComponent {
     }
   }
 
+  async entrarConGoogle(): Promise<void> {
+    if (this.cargando) { return; }
+    this.error = '';
+    this.cargando = true;
+    try {
+      await this.auth.login();
+      await this.router.navigate(['/creators']);
+    } catch (error) {
+      this.error = this.mensajeError(error.code, error.message || '');
+      if (error.code === 'auth/popup-closed-by-user') {
+        this.error = 'Se cerró la ventana de Google antes de terminar el acceso.';
+      } else if (error.code === 'auth/popup-blocked') {
+        this.error = 'Tu navegador bloqueó la ventana de Google. Permite las ventanas emergentes e inténtalo otra vez.';
+      } else if (error.code === 'auth/account-exists-with-different-credential') {
+        this.error = 'Ese correo ya está registrado con otro método. Entra con correo y contraseña.';
+      } else if (error.code === 'auth/operation-not-allowed') {
+        this.error = 'Activa el proveedor Google en Firebase Authentication para permitir este acceso.';
+      } else if (error.code === 'auth/internal-error' && /OPERATION_NOT_ALLOWED/.test(error.message || '')) {
+        this.error = 'Activa el proveedor Google en Firebase Authentication para permitir este acceso.';
+      } else if (error.code === 'auth/unauthorized-domain') {
+        this.error = 'Agrega este dominio a los dominios autorizados de Firebase Authentication.';
+      }
+    } finally {
+      this.cargando = false;
+    }
+  }
+
   private mensajeError(code: string, detalle: string): string {
     // Older Firebase SDKs wrap newer backend errors in auth/internal-error.
     if (code === 'auth/internal-error' && /\bINVALID_LOGIN_CREDENTIALS\b/.test(detalle)) {

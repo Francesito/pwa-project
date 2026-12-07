@@ -36,7 +36,11 @@ export class AuthServices {
     if (!user) {
       return Promise.reject(new Error('No se recibió el usuario autenticado.'));
     }
-    return this.users.add({ uid: user.uid, email: user.email || '' })
+    return this.users.add({
+      uid: user.uid,
+      email: user.email || '',
+      name: user.displayName || ''
+    })
       .catch(error => this.afAuth.auth.signOut().then(() => { throw error; }));
   }
 }

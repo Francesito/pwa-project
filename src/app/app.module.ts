@@ -25,6 +25,9 @@ import { ListCreatorComponent } from './creator/list.creator.component';
 import{FormsModule} from "@angular/forms";
 import { ListService } from './services/list.services';
 import { TarjetaComponent } from './tarjeta/tarjeta.component';
+import { ListDetailComponent } from './list-detail/list-detail.component';
+import { SettingsComponent } from './settings/settings.component';
+import { PreferencesService } from './services/preferences.service';
 @NgModule({
   declarations: [
     AppComponent,
@@ -32,7 +35,9 @@ import { TarjetaComponent } from './tarjeta/tarjeta.component';
     LoginComponent,
     RegistroComponent,
     ListCreatorComponent,
-    TarjetaComponent
+    TarjetaComponent,
+    ListDetailComponent,
+    SettingsComponent
   ],
   imports: [
     BrowserModule.withServerTransition({appId: 'my-app'}),
@@ -43,7 +48,7 @@ import { TarjetaComponent } from './tarjeta/tarjeta.component';
     AngularFireAuthModule,
     FormsModule
   ],
-  providers: [AuthServices,AuthGuard, UserService, ListService],
+  providers: [AuthServices, AuthGuard, UserService, ListService, PreferencesService],
   bootstrap: [AppComponent]
 })
 export class AppModule { }

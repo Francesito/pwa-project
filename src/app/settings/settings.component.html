@@ -1,0 +1,13 @@
+<main class="settings-page">
+  <header class="settings-heading"><span class="settings-icon">⚙</span><div><p class="eyebrow">TU EXPERIENCIA</p><h1>Configuración</h1><p>Adapta Luma a tu forma de organizarte.</p></div></header>
+  <section class="settings-card account-card"><div class="settings-card-heading"><span class="settings-card-icon">◎</span><div><h2>Tu cuenta</h2><p>Información de tu sesión actual.</p></div></div>
+    <div class="account-summary" *ngIf="account | async as user"><div class="account-avatar" *ngIf="!user.photoURL">{{ (user.displayName || user.email || 'L') | slice:0:1 | uppercase }}</div><img class="account-avatar account-photo" *ngIf="user.photoURL" [src]="user.photoURL" alt=""><div class="account-details"><strong>{{ user.displayName || 'Mi espacio Luma' }}</strong><span>{{ user.email }}</span></div><span class="account-badge">ACTIVA</span></div>
+    <div class="account-provider" *ngIf="account | async as user"><span>Inicio de sesión</span><strong>{{ user.providerData && user.providerData.length ? providerName(user.providerData[0].providerId) : 'Cuenta Firebase' }}</strong></div>
+  </section>
+  <section class="settings-card"><div class="settings-card-heading"><span class="settings-card-icon appearance-icon">◐</span><div><h2>Preferencias de vista</h2><p>Los cambios se guardan en este dispositivo.</p></div></div>
+    <div class="preference-row"><div><strong>Vista compacta</strong><p>Muestra más espacios en pantalla y reduce el espacio entre tarjetas.</p></div><button class="switch" type="button" role="switch" [attr.aria-checked]="preferences.compactView" [class.on]="preferences.compactView" (click)="updateCompact(!preferences.compactView)" [attr.aria-label]="'Vista compacta ' + (preferences.compactView ? 'activada' : 'desactivada')"><span></span></button></div>
+    <div class="preference-row"><div><strong>Reducir movimiento</strong><p>Desactiva las animaciones de las tarjetas y los cambios de pantalla.</p></div><button class="switch" type="button" role="switch" [attr.aria-checked]="preferences.reducedMotion" [class.on]="preferences.reducedMotion" (click)="updateMotion(!preferences.reducedMotion)" [attr.aria-label]="'Reducir movimiento ' + (preferences.reducedMotion ? 'activado' : 'desactivado')"><span></span></button></div>
+    <p class="settings-saved" *ngIf="saved" role="status">✓ Preferencia guardada</p>
+  </section>
+  <aside class="settings-tip"><span>✦</span><p><strong>Un consejo de Luma</strong><br>Marca tus pendientes cuando los termines. Ver tu avance también es parte del progreso.</p></aside>
+</main>
