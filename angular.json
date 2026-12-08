@@ -30,6 +30,11 @@
                 "glob": "luma.svg",
                 "input": "src",
                 "output": "/"
+              },
+              {
+                "glob": "service-worker.js",
+                "input": "src",
+                "output": "/"
               }
             ],
             "styles": [
@@ -99,6 +104,11 @@
               },
               {
                 "glob": "luma.svg",
+                "input": "src",
+                "output": "/"
+              },
+              {
+                "glob": "service-worker.js",
                 "input": "src",
                 "output": "/"
               }

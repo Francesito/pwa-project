@@ -10,4 +10,13 @@ if (environment.production) {
 
 document.addEventListener('DOMContentLoaded', () => {
   platformBrowserDynamic().bootstrapModule(AppModule);
+  // Register only on the deployed production build. The worker is served from
+  // the site root so it can control the whole application.
+  if (environment.production && 'serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/service-worker.js').catch(error => {
+        console.error('Service worker registration failed:', error);
+      });
+    });
+  }
 });
