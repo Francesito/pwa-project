@@ -12,20 +12,23 @@ import { PreferencesService } from '../services/preferences.service';
 export class AppComponent {
 
  private deferredInstallPrompt: any = null;
- installAvailable = false;
+ installInstalled = false;
+ installMessage = '';
 
  constructor(public afAuth: AngularFireAuth, private router: Router, public preferences: PreferencesService,
              @Inject(PLATFORM_ID) platformId: Object) {
    this.preferences.load();
    if (isPlatformBrowser(platformId)) {
-     window.addEventListener('beforeinstallprompt', (event: any) => {
-       event.preventDefault();
-       this.deferredInstallPrompt = event;
-       this.installAvailable = true;
+     const browserWindow = window as any;
+     this.deferredInstallPrompt = browserWindow.__lumaInstallPrompt || null;
+     this.installInstalled = window.matchMedia('(display-mode: standalone)').matches;
+     window.addEventListener('luma-install-ready', () => {
+       this.deferredInstallPrompt = browserWindow.__lumaInstallPrompt;
      });
-     window.addEventListener('appinstalled', () => {
+     window.addEventListener('luma-app-installed', () => {
        this.deferredInstallPrompt = null;
-       this.installAvailable = false;
+       this.installInstalled = true;
+       this.installMessage = 'Luma quedó instalada. Ya puedes abrirla desde el escritorio.';
      });
    }
  }
@@ -38,12 +41,19 @@ export class AppComponent {
   cerrarMenu(): void { this.menuAbierto = false; }
 
   async instalarAplicacion(): Promise<void> {
-    if (!this.deferredInstallPrompt) { return; }
+    if (!this.deferredInstallPrompt) {
+      this.installMessage = 'En Chrome, abre ⋮ > Guardar y compartir > Instalar página como aplicación.';
+      return;
+    }
     const promptEvent = this.deferredInstallPrompt;
     this.deferredInstallPrompt = null;
-    this.installAvailable = false;
     promptEvent.prompt();
-    await promptEvent.userChoice;
+    const choice = await promptEvent.userChoice;
+    if (choice && choice.outcome === 'accepted') {
+      this.installMessage = 'Luma se está instalando. La encontrarás en el escritorio.';
+    } else {
+      this.installMessage = 'La instalación se canceló. Puedes volver a intentarlo desde el menú de Chrome.';
+    }
   }
 
   animarInicio(): void {
