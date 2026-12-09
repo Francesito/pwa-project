@@ -44,7 +44,7 @@ import { PreferencesService } from './services/preferences.service';
     RouterModule.forRoot(routes),
     TransferHttpCacheModule,
     AngularFireModule.initializeApp(environment.firebase),
-    AngularFirestoreModule,
+    AngularFirestoreModule.enablePersistence({experimentalTabSynchronization: true}),
     AngularFireAuthModule,
     FormsModule
   ],

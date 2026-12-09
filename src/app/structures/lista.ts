@@ -5,4 +5,5 @@ export interface IList{
     completedItems?: number[];
     tipo?: 'creator' | 'propia' | 'pendientes';
     createdAt ?:any;
+    updatedAt?: any;
 }

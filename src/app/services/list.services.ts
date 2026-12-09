@@ -59,6 +59,16 @@ export class ListService {
         if (!id || id.indexOf('/') !== -1) { throw new Error('Lista no válida.'); }
         if (!items.length) { return; }
         const ref = this.afs.doc<IList>('users/' + user.uid + '/lists/' + id);
+        if (this.isOffline()) {
+            const snapshot = await ref.ref.get({source: 'cache'});
+            if (!snapshot.exists) { throw new Error('Abre esta lista con internet antes de editarla sin conexión.'); }
+            const current = (snapshot.data() && snapshot.data()!.items) || [];
+            await ref.update({
+                items: current.concat(items),
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            return;
+        }
         await this.afs.firestore.runTransaction(async transaction => {
             const snapshot = await transaction.get(ref.ref);
             if (!snapshot.exists) { throw new Error('La lista ya no existe.'); }
@@ -75,6 +85,18 @@ export class ListService {
         if (!user) { throw new Error('Inicia sesión para actualizar pendientes.'); }
         if (!id || id.indexOf('/') !== -1 || itemIndex < 0) { throw new Error('Pendiente no válido.'); }
         const ref = this.afs.doc<IList>('users/' + user.uid + '/lists/' + id);
+        if (this.isOffline()) {
+            const snapshot = await ref.ref.get({source: 'cache'});
+            if (!snapshot.exists) { throw new Error('Abre esta lista con internet antes de editarla sin conexión.'); }
+            const data = snapshot.data() as IList;
+            const completedItems = (data.completedItems || []).filter(index => index !== itemIndex);
+            if (completed) { completedItems.push(itemIndex); }
+            await ref.update({
+                completedItems: completedItems,
+                updatedAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+            return;
+        }
         await this.afs.firestore.runTransaction(async transaction => {
             const snapshot = await transaction.get(ref.ref);
             if (!snapshot.exists) { throw new Error('La lista ya no existe.'); }
@@ -86,5 +108,9 @@ export class ListService {
                 updatedAt: firebase.firestore.FieldValue.serverTimestamp()
             });
         });
+    }
+
+    private isOffline(): boolean {
+        return typeof navigator !== 'undefined' && !navigator.onLine;
     }
 }
