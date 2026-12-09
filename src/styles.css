@@ -187,6 +187,8 @@ a { color: inherit; }
 .app-layout > .route-stage { min-width: 0; }
 .guest-login { display: inline-flex; align-items: center; gap: 8px; padding: 10px 13px; border-radius: 9px; color: #66776e; font-size: 13px; font-weight: 600; text-decoration: none; }
 .guest-login:hover { background: #ebefe6; color: var(--green-dark); }
+.install-app-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 38px; padding: 0 13px; border: 1px solid #d9e3d5; border-radius: 9px; background: #fff; color: var(--green-dark); font-size: 12px; font-weight: 700; cursor: pointer; }
+.install-app-button:hover { background: #ebefe6; }
 .topbar-note { color: #9ba69a; font: italic 13px Georgia,serif; }
 .topbar-note span { margin-left: 4px; color: #a4b77c; font-style: normal; }
 .menu-toggle { display: none; }

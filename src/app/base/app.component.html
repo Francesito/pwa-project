@@ -2,6 +2,7 @@
   <header class="topbar">
     <a class="brand" routerLink="/creators" aria-label="Luma, inicio" (click)="cerrarMenu()"><span class="brand-mark" aria-hidden="true">✦</span><span>Luma<small>ORDENA TU DÍA</small></span></a>
     <span class="topbar-note">Un espacio para ti <span>✦</span></span>
+    <button class="install-app-button" type="button" *ngIf="installAvailable" (click)="instalarAplicacion()"><i class="fa fa-download" aria-hidden="true"></i> Instalar</button>
     <button class="menu-toggle" type="button" *ngIf="afAuth.authState | async" (click)="menuAbierto = !menuAbierto" [attr.aria-expanded]="menuAbierto" aria-controls="main-sidebar" aria-label="Abrir menú"><span></span><span></span><span></span></button>
     <a class="guest-login" routerLink="/login" *ngIf="!(afAuth.authState | async)"><i class="fa fa-sign-in" aria-hidden="true"></i> Entrar</a>
   </header>

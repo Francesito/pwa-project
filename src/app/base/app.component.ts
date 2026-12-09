@@ -1,4 +1,5 @@
-import {Component} from '@angular/core';
+import {Component, Inject, PLATFORM_ID} from '@angular/core';
+import {isPlatformBrowser} from '@angular/common';
 import { AngularFireAuth } from 'angularfire2/auth';
 import { Router } from '@angular/router';
 import { PreferencesService } from '../services/preferences.service';
@@ -10,8 +11,23 @@ import { PreferencesService } from '../services/preferences.service';
 })
 export class AppComponent {
 
- constructor(public afAuth: AngularFireAuth, private router: Router, public preferences: PreferencesService) {
+ private deferredInstallPrompt: any = null;
+ installAvailable = false;
+
+ constructor(public afAuth: AngularFireAuth, private router: Router, public preferences: PreferencesService,
+             @Inject(PLATFORM_ID) platformId: Object) {
    this.preferences.load();
+   if (isPlatformBrowser(platformId)) {
+     window.addEventListener('beforeinstallprompt', (event: any) => {
+       event.preventDefault();
+       this.deferredInstallPrompt = event;
+       this.installAvailable = true;
+     });
+     window.addEventListener('appinstalled', () => {
+       this.deferredInstallPrompt = null;
+       this.installAvailable = false;
+     });
+   }
  }
 
   cerrandoSesion = false;
@@ -20,6 +36,15 @@ export class AppComponent {
   menuAbierto = false;
 
   cerrarMenu(): void { this.menuAbierto = false; }
+
+  async instalarAplicacion(): Promise<void> {
+    if (!this.deferredInstallPrompt) { return; }
+    const promptEvent = this.deferredInstallPrompt;
+    this.deferredInstallPrompt = null;
+    this.installAvailable = false;
+    promptEvent.prompt();
+    await promptEvent.userChoice;
+  }
 
   animarInicio(): void {
     this.animacionRecarga = false;
